@@ -1,0 +1,1105 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+  <!-- ===========================================================================================
+       DOCUMENT METADATA
+       - charset: tells the browser this file is UTF-8 (needed for the special characters
+         used further down, like the em dash "&mdash;" and the smart apostrophe "&rsquo;").
+       - viewport: without this, mobile browsers render the page at a fake "desktop" width
+         (~980px) and zoom out to fit it, which breaks all of the mobile CSS below. This tag
+         tells the browser "render at the device's actual width, and don't auto-zoom."
+       =========================================================================================== -->
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+ 
+  <!-- Page title shown in the browser tab, bookmarks, and search engine results. -->
+  <title>JD The Plumber LLC | Commercial & Residential Plumbing</title>
+ 
+  <!-- Shown under the title in Google search results and in social-media link previews. -->
+  <meta name="description" content="JD The Plumber LLC provides commercial and residential plumbing services: repairs, installs, water heaters, drain cleaning, leak detection, and emergency service." />
+ 
+  <!-- On Android Chrome, this tints the browser's address bar/status bar to match the brand. -->
+  <meta name="theme-color" content="#0b1220" />
+ 
+  <!-- ===========================================================================================
+       WEB FONT: Inter
+       Why: the previous version used the OS's default UI font (system-ui). That's fast and
+       safe, but has no real personality and renders inconsistently across devices/platforms.
+       Inter is a free, open-source font designed specifically for UI/legibility at small
+       sizes (form labels, phone numbers, nav links) while still having a modern, confident
+       look at the large hero headline size.
+ 
+       "preconnect" opens the network connection to Google's font servers early, in parallel
+       with the rest of the page loading, so the font itself arrives faster once requested.
+ 
+       SECURITY / PRIVACY NOTE: this loads a file from a third-party domain (Google) on every
+       visit, which means Google's servers see the visitor's IP address and browser info for
+       that request. This is extremely common practice and low-risk, but if you ever need to
+       be strict about third-party requests (e.g. for a privacy policy or GDPR compliance),
+       the alternative is to download the font files and self-host them instead of using
+       this CDN link. Flagging this here so it's a documented, intentional choice rather than
+       an overlooked one.
+       =========================================================================================== -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+ 
+  <style>
+    /* =============================================================================================
+       CSS VARIABLES (design tokens)
+       Centralizing colors/spacing here means changing the brand palette later only requires
+       editing this one block instead of hunting through every rule below.
+ 
+       Contrast has been tuned for OUTDOOR / MOBILE reading conditions: many visitors will be
+       looking at this on a phone in a driveway or job site in direct sunlight, so text,
+       borders, and buttons all lean toward higher contrast than a typical light "SaaS" theme.
+       ============================================================================================= */
+    :root{
+      --bg:#eef3f9;              /* page background (very light blue-gray) */
+      --text:#101827;            /* primary text color - near-black for max readability */
+      --muted:#4b5666;           /* secondary text (descriptions, helper text) */
+      --line:rgba(16,24,39,.16); /* border color used everywhere for consistency */
+      --accent:#1f7ae0;          /* primary brand blue */
+      --accent2:#0fae8c;         /* secondary brand teal, used in gradients */
+      --danger:#e0293f;          /* emergency / urgent red */
+      --danger-strong:#c81830;   /* darker red for hover states */
+      --shadow: 0 10px 30px rgba(16,24,39,.12); /* standard card drop-shadow */
+      --radius:18px;             /* standard corner rounding for cards */
+    }
+ 
+    /* border-box means padding/border are counted INSIDE an element's declared width,
+       instead of added on top of it. Without this, every width:100% element with padding
+       would overflow its container - this one line prevents a whole category of layout bugs. */
+    *{box-sizing:border-box}
+    html,body{height:100%}
+ 
+    /* ---------------------------------------------------------------------------------------------
+       GLOBAL BODY STYLING
+       --------------------------------------------------------------------------------------------- */
+    body{
+      margin:0;
+      /* Inter first, then the old system-font stack as a fallback in case the Google Fonts
+         request fails (offline, blocked network, ad-blocker, etc.) - the page still looks
+         reasonable rather than falling back to Times New Roman. */
+      font-family: 'Inter', system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background:
+        radial-gradient(1200px 600px at 10% -10%, rgba(31,122,224,.10), transparent 60%),
+        radial-gradient(900px 500px at 90% 0%, rgba(15,174,140,.09), transparent 60%),
+        linear-gradient(180deg, #ffffff, var(--bg));
+      color:var(--text);
+      line-height:1.5;
+      /* Improves how the font renders on Mac/iOS - thinner, crisper letterforms. */
+      -webkit-font-smoothing: antialiased;
+    }
+ 
+    /* Links inherit whatever color their parent element has, instead of the browser's
+       default blue/purple. This keeps link color consistent with the surrounding design
+       (e.g. a link inside muted gray text stays gray) unless explicitly overridden. */
+    a{color:inherit}
+ 
+    /* The main content column. min(1100px, 92vw) means: use 92% of the viewport width,
+       but never exceed 1100px - so the layout doesn't stretch too wide on large monitors. */
+    .container{width:min(1100px, 92vw); margin:0 auto}
+ 
+    /* =============================================================================================
+       TOP BAR / NAVIGATION
+       ============================================================================================= */
+    .topbar{
+      position:sticky; top:0; z-index:50; /* stays pinned to the top while scrolling */
+      backdrop-filter: blur(12px);        /* frosted-glass effect over content behind it */
+      background: rgba(255,255,255,.94);
+      border-bottom:1px solid var(--line);
+    }
+ 
+    .nav{
+      display:flex; align-items:center; justify-content:space-between;
+      padding:14px 0;
+      gap:14px;
+    }
+ 
+    /* The clickable logo + company name block, wrapped in a single <a> tag. */
+    .brand{
+      display:flex; align-items:center; gap:12px;
+      text-decoration:none;
+      min-width: 220px; /* stops the brand text from squeezing too narrow on tablet widths */
+    }
+ 
+    /* A CSS-only "logo" (gradient square + decorative arc) - no image file to load,
+       no broken-image risk, and it scales perfectly at any resolution. */
+    .logo{
+      width:42px; height:42px; border-radius:12px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      box-shadow: 0 10px 22px rgba(31,122,224,.30);
+      position:relative;
+      flex: 0 0 auto; /* never shrinks, even if the brand text is long */
+    }
+ 
+    /* The curved white line drawn on top of the logo square via a pseudo-element,
+       rather than a second HTML element - keeps the markup clean. */
+    .logo:after{
+      content:"";
+      position:absolute; inset:10px 11px 10px 11px;
+      border:2px solid rgba(255,255,255,.92);
+      border-top-color: transparent;
+      border-right-color: transparent;
+      border-radius:10px;
+      transform: rotate(-35deg);
+    }
+ 
+    .brand b{display:block; font-size:14px; letter-spacing:.3px}
+    .brand small{display:block; color:var(--muted); font-size:12px}
+ 
+    /* Desktop-only nav links (hidden on mobile in favor of the hamburger menu below). */
+    .navlinks{display:flex; gap:6px; align-items:center}
+    .navlinks a{
+      text-decoration:none;
+      color:var(--muted);
+      padding:10px 12px;
+      border-radius:12px;
+      font-size: 14px;
+      font-weight: 600;
+    }
+    .navlinks a:hover{color:var(--text); background: rgba(16,24,39,.06)}
+ 
+    .ctaRow{display:flex; gap:10px; align-items:center}
+ 
+    /* ---------------------------------------------------------------------------------------------
+       BUTTONS
+       One shared .btn class plus modifier classes (.primary / .danger) - this is the
+       "BEM-lite" pattern: change the look in one place, every button updates everywhere.
+       --------------------------------------------------------------------------------------------- */
+    .btn{
+      display:inline-flex; align-items:center; justify-content:center;
+      padding:11px 16px;
+      border-radius:14px;
+      border:1.5px solid var(--line);
+      background: rgba(16,24,39,.045);
+      color:var(--text);
+      text-decoration:none;
+      font-weight:700;
+      font-size: 14px;
+      gap:8px;
+      white-space:nowrap;
+      /* 44px is Apple's/Google's documented minimum comfortable touch-target size -
+         keeps every button easy to tap accurately on a phone screen. */
+      min-height: 44px;
+    }
+    .btn:hover{background: rgba(16,24,39,.09)}
+ 
+    /* The main "do the important thing" button - brand gradient + white text for
+       maximum contrast (the earlier near-black text on a mid-brightness gradient
+       was harder to read; white text tests better here). */
+    .btn.primary{
+      border: none;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      color: #ffffff;
+      box-shadow: 0 14px 26px rgba(31,122,224,.28);
+    }
+ 
+    /* The emergency-call button is intentionally the highest-contrast, most saturated
+       element on the page - it's the single most time-sensitive action a visitor
+       can take, so it should never blend in. */
+    .btn.danger{
+      border:1.5px solid var(--danger-strong);
+      background: var(--danger);
+      color: #ffffff;
+      box-shadow: 0 12px 22px rgba(224,41,63,.28);
+    }
+    .btn.danger:hover{background: var(--danger-strong)}
+ 
+    /* =============================================================================================
+       MOBILE MENU (hamburger + slide-down panel)
+       ============================================================================================= */
+    .hamburger{
+      display:none; /* only turned on inside the 680px media query below */
+      width:46px; height:46px;
+      border-radius:14px;
+      border:1.5px solid var(--line);
+      background: rgba(16,24,39,.045);
+      color:var(--text);
+      font-size: 18px;
+      align-items:center; justify-content:center;
+      cursor:pointer;
+    }
+    .hamburger:active{transform: scale(.98)} /* subtle "press" feedback on tap */
+ 
+    /* Hidden by default (display:none). JS toggles this to 'block' on click - see the
+       <script> at the bottom of the file. */
+    .mobilePanel{display:none; padding:0 0 14px 0;}
+    .mobilePanel .stack{display:grid; gap:8px; padding: 0 0 8px 0;}
+    .mobilePanel a{
+      text-decoration:none;
+      padding:13px 14px;
+      border:1.5px solid var(--line);
+      border-radius:14px;
+      background: rgba(16,24,39,.04);
+      color: var(--text);
+      font-weight:600;
+      min-height: 44px; /* same touch-target minimum as .btn */
+      display:flex;
+      align-items:center;
+    }
+    .mobilePanel a:hover{background: rgba(16,24,39,.08)}
+    .mobilePanel .btn{width:100%}
+ 
+    /* =============================================================================================
+       HERO SECTION
+       ============================================================================================= */
+    header.hero{padding: 34px 0 18px 0;}
+ 
+    /* Two-column grid: main message card is wider (1.15fr) than the "what you get"
+       side card (0.85fr) - a deliberate, fixed ratio rather than eyeballed widths,
+       so the two columns always stay proportionally balanced at any screen size. */
+    .heroGrid{
+      display:grid;
+      grid-template-columns: 1.15fr .85fr;
+      gap: 20px;
+      align-items:stretch; /* both cards match height even if content length differs */
+    }
+ 
+    .heroCard{
+      border:1px solid var(--line);
+      border-radius: var(--radius);
+      background: linear-gradient(180deg, #ffffff, #f6faff);
+      box-shadow: var(--shadow);
+      padding: 26px;
+      overflow:hidden; /* clips the decorative glow blob below to the card's edges */
+      position:relative;
+      display:flex;
+      flex-direction:column;
+      justify-content:center;
+    }
+ 
+    /* Purely decorative gradient "glow" positioned behind the hero text using a
+       pseudo-element, so it doesn't add an extra empty <div> to the markup. */
+    .heroCard:before{
+      content:"";
+      position:absolute;
+      inset:-120px -140px auto auto;
+      width: 320px;
+      height: 320px;
+      background: radial-gradient(circle at 30% 30%, rgba(31,122,224,.45), transparent 60%),
+                  radial-gradient(circle at 65% 65%, rgba(15,174,140,.40), transparent 60%);
+      transform: rotate(12deg);
+      opacity:.5;
+      pointer-events:none; /* so it never intercepts clicks meant for content on top of it */
+    }
+ 
+    /* clamp(min, preferred, max) lets the headline scale smoothly with viewport width
+       instead of jumping between fixed sizes at breakpoints - 26px on the smallest
+       phones, up to 44px on wide desktop screens. */
+    h1{
+      margin: 0 0 10px 0;
+      font-size: clamp(26px, 3.5vw, 44px);
+      font-weight: 800; /* Inter's bold weight gives the headline real presence */
+      letter-spacing: -.6px; /* tightened slightly - large bold text reads better tighter */
+      line-height: 1.12;
+    }
+    .sub{
+      margin: 0 0 16px 0;
+      color: var(--muted);
+      max-width: 62ch; /* caps line length for readability - ~62 characters per line is
+                            the generally recommended max for comfortable reading */
+      font-size: 15px;
+    }
+ 
+    /* Small rounded "badge" labels used to list trust signals (licensed, insured, etc). */
+    .pillRow{display:flex; flex-wrap:wrap; gap:8px; margin: 14px 0 0}
+    .pill{
+      border:1px solid var(--line);
+      background: rgba(16,24,39,.045);
+      color: var(--muted);
+      padding: 8px 12px;
+      border-radius: 999px; /* large radius = fully rounded pill shape */
+      font-size: 12px;
+      font-weight:600;
+    }
+ 
+    .heroActions{display:flex; gap:10px; flex-wrap:wrap; margin-top: 12px}
+ 
+    .sideCard{
+      border:1px solid var(--line);
+      border-radius: var(--radius);
+      background: linear-gradient(180deg, #ffffff, #f2f7fd);
+      box-shadow: var(--shadow);
+      padding: 20px;
+      display:flex;
+      flex-direction:column;
+    }
+    .sideCard h2{margin:0 0 12px 0; font-size: 16px; letter-spacing: .2px;}
+ 
+    .kv{display:grid; grid-template-columns: 1fr; gap:10px; margin-top: 2px;}
+    .kv .item{
+      display:flex; gap:10px; align-items:flex-start;
+      padding: 12px;
+      border-radius: 16px;
+      border:1px solid var(--line);
+      background: rgba(16,24,39,.04);
+    }
+ 
+    /* Small gradient dot used as a bullet-point marker instead of a default browser bullet. */
+    .dot{
+      width:10px; height:10px; border-radius:99px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      margin-top: 5px;
+      flex: 0 0 auto;
+    }
+    .item b{display:block; font-size: 13px}
+    .item span{display:block; color:var(--muted); font-size: 12px; margin-top:2px}
+ 
+    /* =============================================================================================
+       SERVICE TILES
+       repeat(auto-fit, minmax(230px, 1fr)) is doing the heavy lifting here: the browser
+       automatically fits as many 230px+ columns as will cleanly fit the row, and stretches
+       them evenly to fill any leftover space. That gives symmetrical tiles at ANY screen
+       width without writing separate rules for tablet vs. phone vs. desktop.
+       ============================================================================================= */
+    section.tiles{padding: 14px 0 34px 0;}
+ 
+    .sectionHead{
+      display:flex; align-items:flex-end; justify-content:space-between;
+      gap: 12px;
+      margin: 14px 0 14px;
+      flex-wrap: wrap; /* so this row wraps gracefully instead of overflowing on narrow screens */
+    }
+    .sectionHead h2{margin:0; font-size: 18px; letter-spacing: .2px;}
+    .sectionHead p{margin:0; color: var(--muted); font-size: 13px;}
+ 
+    .grid{
+      display:grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 12px;
+    }
+ 
+    /* Tiles are real <button> elements (not <div>s with onclick) specifically so they're
+       keyboard-focusable and screen-reader accessible out of the box, without extra ARIA work. */
+    .tile{
+      border:1px solid var(--line);
+      background: linear-gradient(180deg, #ffffff, #f8fbff);
+      border-radius: 18px;
+      padding: 16px;
+      cursor:pointer;
+      text-align:left;
+      color: var(--text);
+      position:relative;
+      overflow:hidden;
+      min-height: 132px;
+      display:flex;
+      flex-direction:column;
+      font-family: inherit; /* buttons don't inherit font-family by default in most browsers -
+                                this line stops the tiles rendering in the OS default font. */
+    }
+ 
+    .tile:hover{
+      background: linear-gradient(180deg, #ffffff, #eef6ff);
+      transform: translateY(-1px); /* subtle lift on hover */
+      transition: transform .12s ease, background .12s ease;
+    }
+ 
+    .tile .icon{
+      width:42px; height:42px; border-radius:16px;
+      border:1px solid var(--line);
+      background: rgba(16,24,39,.045);
+      display:flex; align-items:center; justify-content:center;
+      font-size: 18px;
+      margin-bottom: 10px;
+    }
+    .tile h3{margin:0 0 6px 0; font-size: 15px}
+    .tile p{margin:0; color: var(--muted); font-size: 13px; flex: 1 0 auto;} /* pushes the
+                                "Choose this service" label to the bottom of every tile,
+                                 even when descriptions are different lengths */
+ 
+    .tile small{
+      display:inline-flex;
+      margin-top: 10px;
+      color: var(--accent);
+      font-weight:700;
+      gap:8px;
+      align-items:center;
+    }
+ 
+    /* =============================================================================================
+       TWO-COLUMN SECTIONS (Commercial/Residential panels, and Quote form + Contact card)
+       Both re-use the same .split/.panel classes so they stay visually consistent.
+       ============================================================================================= */
+    .split{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      padding: 0 0 38px 0;
+      align-items:stretch; /* equal-height panels regardless of content length */
+    }
+ 
+    .panel{
+      border:1px solid var(--line);
+      border-radius: var(--radius);
+      background: #ffffff;
+      box-shadow: var(--shadow);
+      padding: 20px;
+      display:flex;
+      flex-direction:column;
+    }
+    .panel h2{margin:0 0 10px 0; font-size: 16px}
+    .panel p{margin:0 0 12px 0; color: var(--muted); font-size: 13px}
+    .panel ul{margin:0; padding-left: 18px; color: var(--muted); font-size: 13px; line-height:1.7;}
+ 
+    /* ---------------------------------------------------------------------------------------------
+       QUOTE FORM
+       --------------------------------------------------------------------------------------------- */
+    form{display:grid; gap: 12px;}
+    .row2{display:grid; grid-template-columns: 1fr 1fr; gap: 12px;}
+ 
+    label{display:grid; gap: 6px; font-size: 12px; color: var(--muted); font-weight:600;}
+ 
+    input, select, textarea{
+      width:100%;
+      padding: 13px 12px;
+      border-radius: 14px;
+      border:1.5px solid var(--line);
+      background: #ffffff;
+      color: var(--text);
+      outline:none; /* default browser outline removed... */
+      font-size: 15px; /* 15px+ prevents iOS Safari from auto-zooming in when a field
+                            is focused (anything under 16px used to trigger it; keeping
+                            this explicit avoids the jarring zoom-on-tap on iPhones) */
+      font-family: inherit;
+    }
+ 
+    /* ...and replaced here with a custom, more visible focus ring, so keyboard/accessibility
+       navigation isn't lost - removing the default outline without replacing it is a common
+       accessibility mistake, avoided here on purpose. */
+    input:focus, select:focus, textarea:focus{
+      border-color: var(--accent);
+      box-shadow: 0 0 0 4px rgba(31,122,224,.16);
+    }
+ 
+    textarea{min-height: 92px; resize: vertical}
+ 
+    .fineprint{font-size: 12px; color: var(--muted); margin-top: 8px;}
+    .fineprint a{font-weight:700}
+ 
+    .contactList{display:grid; gap:10px;}
+ 
+    /* =============================================================================================
+       FOOTER
+       ============================================================================================= */
+    footer{
+      border-top: 1px solid var(--line);
+      padding: 22px 0 40px 0;
+      color: var(--muted);
+      font-size: 12px;
+    }
+    .footGrid{
+      display:grid;
+      grid-template-columns: 1.2fr .8fr;
+      gap: 16px;
+      align-items:start;
+    }
+    .footGrid b{color: var(--text)}
+    .footLinks{display:flex; gap:10px; flex-wrap:wrap}
+    .footLinks a{
+      color: var(--muted);
+      text-decoration:none;
+      padding:9px 12px;
+      border-radius:12px;
+      border:1px solid var(--line);
+      background: rgba(16,24,39,.03);
+      font-weight:600;
+    }
+    .footLinks a:hover{color: var(--text); background: rgba(16,24,39,.07)}
+ 
+    .emergencyBox{
+      border:1.5px solid rgba(224,41,63,.35);
+      border-radius: 16px;
+      padding: 14px;
+      background: rgba(224,41,63,.06);
+    }
+    .emergencyBox a{color: var(--danger-strong); font-weight:700}
+ 
+    /* =============================================================================================
+       STICKY MOBILE CTA BAR
+       Fixed to the bottom of the viewport ONLY on small screens (see the 680px media query),
+       so there's always a one-tap call/quote action within thumb's reach on mobile.
+       ============================================================================================= */
+    .stickyCall{
+      position: fixed;
+      left: 12px;
+      right: 12px;
+      bottom: 12px;
+      display:none; /* switched to flex only under 680px, see media query below */
+      gap: 10px;
+      z-index: 60; /* above everything except the sticky topbar's z-index:50... intentionally
+                       higher, so this bar is always the top-most interactive layer */
+      padding: 8px;
+      border-radius: 22px;
+      background: rgba(255,255,255,.92);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--line);
+      box-shadow: var(--shadow);
+    }
+    .stickyCall .btn{
+      width: 100%;
+      padding: 14px 16px;
+      border-radius: 16px;
+    }
+ 
+    /* =============================================================================================
+       RESPONSIVE BREAKPOINTS
+       Two breakpoints: 900px (tablets - stack the big two-column sections) and 680px
+       (phones - switch to the hamburger menu and sticky call bar).
+       ============================================================================================= */
+    @media (max-width: 900px){
+      .heroGrid{grid-template-columns: 1fr}     /* stack hero card + side card */
+      .split{grid-template-columns: 1fr}        /* stack commercial/residential and form/contact */
+      .footGrid{grid-template-columns: 1fr}
+    }
+ 
+    @media (max-width: 680px){
+      .navlinks, .ctaRow{display:none}          /* replaced by the hamburger menu */
+      .hamburger{display:inline-flex}
+      .row2{grid-template-columns: 1fr}         /* form field pairs stack into one column */
+      .stickyCall{display:flex}
+      .container{width:min(1100px, 94vw)}       /* slightly wider margin usage on tiny screens */
+      body{padding-bottom: 84px;}               /* reserves space so the sticky bar never
+                                                     covers the footer/last form field */
+      .heroCard, .sideCard, .panel{padding:18px}
+      h1{letter-spacing:-.3px}
+      /* Borders get slightly more opaque on mobile specifically - outdoor / bright-light
+         phone viewing needs stronger edges to visually separate cards from the background. */
+      :root{ --line: rgba(16,24,39,.22); }
+    }
+  </style>
+</head>
+ 
+<body>
+  <!-- ===========================================================================================
+       TOPBAR: sticky header with brand, desktop nav, desktop CTA buttons, and a hamburger
+       button that only appears on narrow screens (controlled purely by the CSS media query
+       above - the hamburger element always exists in the DOM, CSS just hides/shows it).
+       =========================================================================================== -->
+  <div class="topbar">
+    <div class="container">
+      <div class="nav">
+        <!-- Clicking the whole logo+name block jumps back to the top of the page (#top,
+             defined on the <header> element further down). -->
+        <a class="brand" href="#top" aria-label="Home">
+          <div class="logo" aria-hidden="true"></div>
+          <div>
+            <b>JD The Plumber LLC</b>
+            <small>Commercial & Residential Plumbing</small>
+          </div>
+        </a>
+ 
+        <!-- aria-label identifies this <nav> for screen readers, since a page can have
+             more than one <nav> element (this one, plus the mobile menu below). -->
+        <nav class="navlinks" aria-label="Primary navigation">
+          <a href="#services">Services</a>
+          <a href="#commercial">Commercial</a>
+          <a href="#residential">Residential</a>
+          <a href="#contact">Contact</a>
+        </nav>
+ 
+        <div class="ctaRow">
+          <!-- tel: links open the device's native phone dialer app pre-filled with this
+               number - works on virtually every mobile browser. -->
+          <a class="btn danger" href="tel:+14079677764" aria-label="Call for emergency plumbing">
+            🚨 Emergency Call
+          </a>
+          <a class="btn primary" href="#contact">Get a Quote</a>
+        </div>
+ 
+        <!-- aria-expanded is toggled true/false by the JS below every time this is clicked,
+             so screen readers announce whether the menu is currently open. -->
+        <button class="hamburger" id="hamburger" aria-label="Open menu" aria-expanded="false">
+          ☰
+        </button>
+      </div>
+ 
+      <!-- The mobile dropdown menu. display:none by default; JS flips it to display:block. -->
+      <div class="mobilePanel" id="mobilePanel" aria-label="Mobile menu">
+        <div class="stack">
+          <a href="#services">Services</a>
+          <a href="#commercial">Commercial</a>
+          <a href="#residential">Residential</a>
+          <a href="#contact">Contact</a>
+          <a class="btn danger" href="tel:+14079677764">🚨 Emergency Call</a>
+          <a class="btn primary" href="#contact">Get a Quote</a>
+        </div>
+      </div>
+    </div>
+  </div>
+ 
+  <!-- ===========================================================================================
+       HERO: the main above-the-fold pitch. id="top" is the scroll target for the brand link.
+       =========================================================================================== -->
+  <header class="container hero" id="top">
+    <div class="heroGrid">
+ 
+      <div class="heroCard">
+        <h1>Fast, clean plumbing work&mdash;done right the first time.</h1>
+ 
+        <p class="sub">
+          JD The Plumber LLC handles residential service calls and commercial plumbing needs:
+          repairs, installs, water heaters, drain & sewer, leak detection, and preventative maintenance.
+        </p>
+ 
+        <div class="heroActions">
+          <a class="btn primary" href="#services">Browse Services</a>
+          <a class="btn" href="tel:+14079677764">Call (407) 967-7764</a>
+          <a class="btn" href="#contact">Schedule Service</a>
+        </div>
+ 
+        <!-- Quick trust signals / credibility markers, shown as small pill badges. -->
+        <div class="pillRow" aria-label="Highlights">
+          <span class="pill">Licensed & insured</span>
+          <span class="pill">Upfront pricing</span>
+          <span class="pill">Same-day options</span>
+          <span class="pill">Commercial contracts</span>
+          <span class="pill">Emergency service</span>
+        </div>
+      </div>
+ 
+      <!-- <aside> is the semantically correct tag for supplementary content next to the
+           main hero message (as opposed to another <div>, which carries no meaning). -->
+      <aside class="sideCard" aria-label="Quick info">
+        <h2>What you get</h2>
+ 
+        <div class="kv">
+          <div class="item">
+            <div class="dot" aria-hidden="true"></div>
+            <div>
+              <b>Real communication</b>
+              <span>We confirm arrival windows and keep you updated.</span>
+            </div>
+          </div>
+ 
+          <div class="item">
+            <div class="dot" aria-hidden="true"></div>
+            <div>
+              <b>Professional worksite</b>
+              <span>Shoe covers, clean up, and respect for your property.</span>
+            </div>
+          </div>
+ 
+          <div class="item">
+            <div class="dot" aria-hidden="true"></div>
+            <div>
+              <b>Commercial-ready</b>
+              <span>Maintenance plans and rapid response for businesses.</span>
+            </div>
+          </div>
+        </div>
+ 
+        <!-- SECURITY / SPAM NOTE: this email address is in plain, unobfuscated text in the
+             page source. Spam bots that crawl the web specifically scrape mailto: links and
+             plain-text email addresses to build spam lists. This is a very common and
+             low-severity tradeoff (obfuscating it would also hurt legitimate contact and
+             SEO), but it's worth knowing this address WILL end up on spam lists over time.
+             A business inbox filter is the practical mitigation, not code changes here. -->
+        <p class="fineprint">
+          Email: <a href="mailto:jdplumberusa@gmail.com">jdplumberusa@gmail.com</a>
+        </p>
+      </aside>
+    </div>
+  </header>
+ 
+  <!-- ===========================================================================================
+       SERVICE TILES: tapping a tile pre-selects that service in the quote form's dropdown
+       and scrolls down to the form (see the JS at the bottom of this file).
+       =========================================================================================== -->
+  <section class="container tiles" id="services">
+    <div class="sectionHead">
+      <div>
+        <h2>Select a service</h2>
+        <p>Tap a tile to jump to the quote form with that service pre-selected.</p>
+      </div>
+      <a class="btn" href="#contact">Or request a custom quote →</a>
+    </div>
+ 
+    <!-- role="list" / role="listitem": <button> elements aren't semantically list items by
+         default, so these ARIA roles tell screen readers "this is a group of 9 items,"
+         matching what a sighted user visually perceives as a grid of tiles.
+ 
+         data-service on each button is read by the JS below with
+         tile.getAttribute('data-service') and written straight into the <select> dropdown's
+         value - this is what makes "tap a tile -> form pre-fills" work without a page reload. -->
+    <div class="grid" role="list">
+      <button class="tile" role="listitem" data-service="Emergency Plumbing">
+        <div class="icon" aria-hidden="true">🚨</div>
+        <h3>Emergency Plumbing</h3>
+        <p>Burst pipes, backups, active leaks&mdash;call now.</p>
+        <small>Choose this service →</small>
+      </button>
+ 
+      <button class="tile" role="listitem" data-service="Drain Cleaning & Clogs">
+        <div class="icon" aria-hidden="true">🌀</div>
+        <h3>Drain Cleaning</h3>
+        <p>Kitchen, bath, main line clogs and slow drains.</p>
+        <small>Choose this service →</small>
+      </button>
+ 
+      <button class="tile" role="listitem" data-service="Leak Detection & Repair">
+        <div class="icon" aria-hidden="true">💧</div>
+        <h3>Leak Detection</h3>
+        <p>Slab leaks, hidden leaks, pressure issues.</p>
+        <small>Choose this service →</small>
+      </button>
+ 
+      <button class="tile" role="listitem" data-service="Water Heater Repair/Install">
+        <div class="icon" aria-hidden="true">♨️</div>
+        <h3>Water Heaters</h3>
+        <p>Repair, replacement, tankless installs.</p>
+        <small>Choose this service →</small>
+      </button>
+ 
+      <button class="tile" role="listitem" data-service="Sewer & Main Line">
+        <div class="icon" aria-hidden="true">🧰</div>
+        <h3>Sewer & Main Line</h3>
+        <p>Camera inspections, root issues, repairs.</p>
+        <small>Choose this service →</small>
+      </button>
+ 
+      <button class="tile" role="listitem" data-service="Fixture Install/Repair">
+        <div class="icon" aria-hidden="true">🚿</div>
+        <h3>Fixtures</h3>
+        <p>Faucets, toilets, disposals, showers, valves.</p>
+        <small>Choose this service →</small>
+      </button>
+ 
+      <button class="tile" role="listitem" data-service="Commercial Maintenance Plan">
+        <div class="icon" aria-hidden="true">🏢</div>
+        <h3>Commercial Maintenance</h3>
+        <p>Preventative plans + priority response.</p>
+        <small>Choose this service →</small>
+      </button>
+ 
+      <button class="tile" role="listitem" data-service="New Install / Remodel Plumbing">
+        <div class="icon" aria-hidden="true">🛠️</div>
+        <h3>Remodel / New Install</h3>
+        <p>Bathrooms, kitchens, additions, repipes.</p>
+        <small>Choose this service →</small>
+      </button>
+ 
+      <button class="tile" role="listitem" data-service="Backflow / Compliance">
+        <div class="icon" aria-hidden="true">✅</div>
+        <h3>Backflow / Compliance</h3>
+        <p>Testing, repairs, and documentation.</p>
+        <small>Choose this service →</small>
+      </button>
+    </div>
+  </section>
+ 
+  <!-- ===========================================================================================
+       COMMERCIAL / RESIDENTIAL SUMMARY PANELS
+       =========================================================================================== -->
+  <section class="container" style="padding-bottom: 10px;">
+    <div class="split">
+      <div class="panel" id="commercial">
+        <h2>Commercial Plumbing</h2>
+        <p>
+          Businesses need reliability. We support offices, retail, restaurants, multi-unit buildings,
+          and property managers with maintenance plans and fast response.
+        </p>
+        <ul>
+          <li>Preventative maintenance & inspections</li>
+          <li>Backflow compliance & documentation</li>
+          <li>After-hours service options</li>
+          <li>Service logs for property managers</li>
+        </ul>
+      </div>
+ 
+      <div class="panel" id="residential">
+        <h2>Residential Plumbing</h2>
+        <p>
+          Clean workmanship, clear pricing, and respectful service in your home.
+          From clogs and leaks to water heater installs&mdash;we&rsquo;ve got it.
+        </p>
+        <ul>
+          <li>Drain & sewer service</li>
+          <li>Fixture installs and repairs</li>
+          <li>Leak detection & pipe repair</li>
+          <li>Water heaters (tank / tankless)</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+ 
+  <!-- ===========================================================================================
+       QUOTE FORM + CONTACT CARD
+ 
+       SECURITY NOTE - READ THIS BEFORE CHANGING THE FORM:
+       This form uses action="mailto:..." with enctype="text/plain". That means when someone
+       clicks "Send Request," there is NO server involved at all - the browser just opens the
+       visitor's own email app with the form fields dropped into a pre-filled message. This
+       has real implications worth knowing:
+ 
+       1. IT ONLY WORKS IF THE VISITOR HAS AN EMAIL APP CONFIGURED ON THEIR DEVICE. Many
+          mobile browsers, and most desktop browsers with no default mail client set up,
+          will silently fail or show a confusing "no app found" error instead of sending
+          anything. This is a functionality risk more than a security one, but it can look
+          like the site is "losing" leads with no way to know it happened.
+ 
+       2. THERE IS NO SERVER-SIDE VALIDATION OR SANITIZATION, because there is no server.
+          Right now that's actually fine from a security standpoint - nothing typed into
+          these fields is ever executed, stored in a database, or redisplayed on the page,
+          so there's no realistic injection/XSS path through this specific form as written.
+ 
+       3. IF THIS FORM IS EVER SWITCHED to a real backend (a form-handling service like
+          Formspree/Netlify Forms, or a custom server endpoint) to fix problem #1 above,
+          the security posture changes completely and these protections become NECESSARY
+          at that point (none of them exist today because none of them are needed yet):
+             - Add a honeypot field or CAPTCHA (e.g. hCaptcha/reCAPTCHA) - public forms
+               with no protection are constantly targeted by spam bots.
+             - Sanitize/escape every field server-side before storing or emailing it -
+               never trust that the client-side "required"/type="email" attributes below
+               were actually respected, since anyone can bypass them by calling the
+               endpoint directly.
+             - Rate-limit submissions per IP to prevent automated spam floods.
+             - Serve the form page and the endpoint over HTTPS only (this repo doesn't
+               control hosting, but it's a hosting-level requirement to flag).
+       =========================================================================================== -->
+  <section class="container" id="contact" style="padding-bottom: 48px;">
+    <div class="split">
+      <div class="panel">
+        <h2>Request a quote / schedule service</h2>
+        <p>Fill this out and we&rsquo;ll respond ASAP. For emergencies, call immediately.</p>
+ 
+        <form id="quoteForm"
+              action="mailto:jdplumberusa@gmail.com"
+              method="post"
+              enctype="text/plain">
+ 
+          <div class="row2">
+            <label>
+              Name
+              <input name="Name" autocomplete="name" required placeholder="Your name" />
+            </label>
+ 
+            <label>
+              Phone
+              <input name="Phone" autocomplete="tel" required placeholder="(407) 967-7764" />
+            </label>
+          </div>
+ 
+          <div class="row2">
+            <label>
+              Email
+              <input type="email" name="Email" autocomplete="email" placeholder="you@domain.com" />
+            </label>
+ 
+            <label>
+              Property Type
+              <select name="Property Type" required>
+                <option value="" selected disabled>Select…</option>
+                <option>Residential</option>
+                <option>Commercial</option>
+              </select>
+            </label>
+          </div>
+ 
+          <!-- id="serviceSelect" is the JS hook the tile buttons above write into. -->
+          <label>
+            Service Needed
+            <select name="Service" id="serviceSelect" required>
+              <option value="" selected disabled>Select a service…</option>
+              <option>Emergency Plumbing</option>
+              <option>Drain Cleaning & Clogs</option>
+              <option>Leak Detection & Repair</option>
+              <option>Water Heater Repair/Install</option>
+              <option>Sewer & Main Line</option>
+              <option>Fixture Install/Repair</option>
+              <option>Commercial Maintenance Plan</option>
+              <option>New Install / Remodel Plumbing</option>
+              <option>Backflow / Compliance</option>
+              <option>Other / Not Sure</option>
+            </select>
+          </label>
+ 
+          <label>
+            Details
+            <textarea name="Details" placeholder="What&rsquo;s going on?"></textarea>
+          </label>
+ 
+          <div class="row2">
+            <label>
+              Address
+              <input name="Address" autocomplete="street-address" placeholder="Street / City (optional)" />
+            </label>
+ 
+            <label>
+              Preferred timeframe
+              <select name="Timeframe">
+                <option>ASAP</option>
+                <option>Today</option>
+                <option>This week</option>
+                <option>Next week</option>
+                <option>Flexible</option>
+              </select>
+            </label>
+          </div>
+ 
+          <button class="btn primary" type="submit">Send Request</button>
+ 
+          <div class="fineprint">
+            Prefer calling? <a href="tel:+14079677764">(407) 967-7764</a>
+          </div>
+        </form>
+ 
+        <div class="fineprint">
+     <!--     This uses mailto (opens your email app). For "real" web form submissions,
+          use a form handler (Formspree/Netlify) or a backend&mdash;see the security note
+          in this file's HTML comments above the form for what that upgrade requires. -->
+        </div>
+      </div>
+ 
+      <div class="panel">
+        <h2>Contact</h2>
+        <p>Reach us fast&mdash;especially for emergencies.</p>
+ 
+        <div class="contactList">
+          <div class="item">
+            <div class="dot" aria-hidden="true"></div>
+            <div>
+              <b>Phone</b>
+              <span><a href="tel:+14079677764">(407) 967-7764</a></span>
+            </div>
+          </div>
+ 
+          <div class="item">
+            <div class="dot" aria-hidden="true"></div>
+            <div>
+              <b>Email</b>
+              <span><a href="mailto:jdplumberusa@gmail.com">jdplumberusa@gmail.com</a></span>
+            </div>
+          </div>
+ 
+          <div class="item">
+            <div class="dot" aria-hidden="true"></div>
+            <div>
+              <b>Hours</b>
+              <span>Mon&ndash;Sat: 8am&ndash;6pm • Emergency: 24/7</span>
+            </div>
+          </div>
+        </div>
+ 
+        <div style="margin-top:14px; display:flex; gap:10px; flex-wrap:wrap;">
+          <a class="btn danger" href="tel:+14079677764">🚨 Emergency Call</a>
+          <a class="btn" href="#services">Browse Tiles</a>
+          <a class="btn" href="mailto:jdplumberusa@gmail.com">Email</a>
+        </div>
+      </div>
+    </div>
+  </section>
+ 
+  <!-- ===========================================================================================
+       FOOTER
+       =========================================================================================== -->
+  <footer>
+    <div class="container footGrid">
+      <div>
+        <b>JD The Plumber LLC</b><br />
+        <span>Commercial & Residential Plumbing</span>
+ 
+        <div style="margin-top:12px;" class="footLinks">
+          <a href="#services">Services</a>
+          <a href="#contact">Get a Quote</a>
+          <a href="tel:+14079677764">Call</a>
+          <a href="mailto:jdplumberusa@gmail.com">Email</a>
+        </div>
+      </div>
+ 
+      <div>
+        <div class="emergencyBox">
+          <b>Emergency?</b><br />
+          <span>Call: <a href="tel:+14079677764">(407) 967-7764</a></span>
+        </div>
+ 
+        <div style="margin-top:10px;">
+          <!-- Filled in by JS below, so the copyright year never needs to be manually
+               updated every January 1st. -->
+          <span>© <span id="year"></span> JD The Plumber LLC. All rights reserved.</span>
+        </div>
+      </div>
+    </div>
+  </footer>
+ 
+  <!-- ===========================================================================================
+       STICKY MOBILE CTA BAR: exists in the DOM at all times, but CSS only makes it visible
+       (display:flex) under the 680px breakpoint - see the media query in <style> above.
+       =========================================================================================== -->
+  <div class="stickyCall" aria-label="Mobile quick actions">
+    <a class="btn danger" href="tel:+14079677764">🚨 Emergency Call</a>
+    <a class="btn primary" href="#contact">Get a Quote</a>
+  </div>
+ 
+  <script>
+    /* =============================================================================================
+       JAVASCRIPT
+       Three small, independent behaviors - none of them talk to a server, none of them read
+       or write anything sensitive, and none of them use innerHTML/eval/document.write with
+       user-provided data, which is the most common source of client-side XSS bugs. All DOM
+       writes below use .textContent or .value, which browsers treat as plain text (never
+       parsed as HTML), so there's no code-injection path through this script as written.
+       ============================================================================================= */
+ 
+    // --- Mobile menu toggle -----------------------------------------------------------------
+    // "?." (optional chaining) means: if #hamburger doesn't exist on the page for some reason,
+    // this line does nothing instead of throwing a JavaScript error that could break the
+    // other two features below it.
+    const hamburger = document.getElementById('hamburger');
+    const mobilePanel = document.getElementById('mobilePanel');
+ 
+    hamburger?.addEventListener('click', () => {
+      const open = mobilePanel.style.display === 'block';
+      mobilePanel.style.display = open ? 'none' : 'block';
+      // Keep the aria-expanded attribute in sync with the actual visual state, so screen
+      // readers accurately announce "menu expanded" / "menu collapsed."
+      hamburger.setAttribute('aria-expanded', String(!open));
+    });
+ 
+    // --- Auto-updating footer year ----------------------------------------------------------
+    // .textContent (not .innerHTML) is used deliberately: it inserts the year as plain text,
+    // so even if this value were ever swapped for something dynamic/user-supplied in the
+    // future, it could never be interpreted as HTML/script.
+    document.getElementById('year').textContent = new Date().getFullYear();
+ 
+    // --- Service tile -> form pre-select -----------------------------------------------------
+    const serviceSelect = document.getElementById('serviceSelect');
+ 
+    document.querySelectorAll('.tile').forEach(tile => {
+      tile.addEventListener('click', () => {
+        const service = tile.getAttribute('data-service');
+ 
+        if (serviceSelect) {
+          // Only ever sets the dropdown to one of ITS OWN existing <option> values (or the
+          // "Other / Not Sure" fallback) - it never writes the data-service text directly
+          // into the page, so there's nothing here to sanitize even though the value
+          // technically originates from an HTML attribute.
+          const opts = Array.from(serviceSelect.options).map(o => o.value);
+          serviceSelect.value = opts.includes(service) ? service : "Other / Not Sure";
+        }
+ 
+        // Jumping via location.hash triggers the browser's native anchor-scroll behavior -
+        // no custom scroll animation code needed.
+        window.location.hash = '#contact';
+ 
+        // Auto-close the mobile menu after a tile tap, in case it was left open.
+        if (window.innerWidth <= 680) {
+          mobilePanel.style.display = 'none';
+          hamburger.setAttribute('aria-expanded', 'false');
+        }
+      });
+    });
+ 
+    // --- Close mobile menu after tapping any link inside it ---------------------------------
+    document.querySelectorAll('#mobilePanel a[href^="#"]').forEach(a => {
+      a.addEventListener('click', () => {
+        mobilePanel.style.display = 'none';
+        hamburger.setAttribute('aria-expanded', 'false');
+      });
+    });
+  </script>
+</body>
+</html>
+ 
